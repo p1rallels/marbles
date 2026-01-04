@@ -1,0 +1,28 @@
+# Rust
+target/
+Cargo.lock
+**/*.rs.bk
+*.pdb
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Build artifacts
+/dist
+*.o
+*.so
+*.dylib
+
+# Dependencies
+.cargo/
+
+# Marbles runtime
+.marbles/agent
+
+*.md
+!README.md
