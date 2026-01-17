@@ -280,6 +280,13 @@ impl Marbles {
             }
         }
 
+        // Remove closed issues from blocked_by of other issues
+        let closed_ids: Vec<String> = issue_ids.iter().map(|s| s.to_string()).collect();
+        for issue in issues.iter_mut() {
+            issue.blocked_by.retain(|id| !closed_ids.contains(id));
+            issue.blocks.retain(|id| !closed_ids.contains(id));
+        }
+
         if closed_count == 0 {
             return Err(anyhow!("No issues closed"));
         }
@@ -455,10 +462,21 @@ fn main() -> Result<()> {
         eprintln!("  Storage      → .marbles/marbles.csv (just add to git)");
         eprintln!("  Identity     → Stored in .marbles/agent (fallback: $USER)");
         eprintln!("  Priorities   → 0 (P0), 1 (P1), 2 (P2), etc");
-        eprintln!("  Status       → open, in_progress, closed");
+        eprintln!("  Status       → open or closed (no in_progress state)");
         eprintln!("  Auto-assign  → When you create, you're the assignee");
         eprintln!("  Auto-audit   → closed_by tracked for accountability");
-        eprintln!("  Blockers     → dep creates dependency graph");
+        eprintln!("  Blockers     → dep creates dependency graph; closing unblocks dependents");
+        eprintln!();
+        eprintln!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+        eprintln!();
+        eprintln!("EXAMPLES");
+        eprintln!();
+        eprintln!("  mb set-agent claude");
+        eprintln!("  mb create \"Fix login bug\" -d \"Users cannot log in\" -p 0");
+        eprintln!("  mb create \"Add tests\"");
+        eprintln!("  mb dep m-a1b2 m-c3d4");
+        eprintln!("  mb close m-a1b2");
+        eprintln!("  mb list --status open");
         eprintln!();
         eprintln!("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
         eprintln!();
